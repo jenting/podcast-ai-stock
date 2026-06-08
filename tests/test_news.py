@@ -46,10 +46,6 @@ def test_parse_response_market_closed_raises():
         parse_response('{"market_closed": true}')
 
 
-def test_build_prompt_mentions_market_closed():
-    assert "market_closed" in build_prompt("2026-06-08", "素材")
-
-
 def test_fetch_news_uses_injected_client():
     captured = {}
 

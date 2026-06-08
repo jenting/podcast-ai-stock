@@ -1,5 +1,7 @@
 import json
-from usstock.models import NewsScript, IndexQuote, NewsStory
+import pytest
+from usstock.models import NewsScript, IndexQuote, NewsStory, Episode
+from usstock.news import NewsError
 from usstock.pipeline import run
 
 
@@ -8,6 +10,9 @@ class FakeStore:
         self.mp3 = {}
         self.feed_xml = None
         self.episodes = []
+
+    def load_episodes(self):
+        return list(self.episodes)
 
     def upload_mp3(self, date, data):
         self.mp3[date] = data
@@ -75,3 +80,37 @@ def test_run_skips_when_market_closed():
     assert store.mp3 == {}
     assert store.feed_xml is None
     assert store.episodes == []
+
+
+def test_run_skips_if_session_already_published():
+    store = FakeStore()
+    calls = []
+    # 先放一筆同日 episode
+    store.upsert_episode(Episode("2026-06-08", "t", "d", "u", 1, 1, "p"))
+    ep = run(
+        date="2026-06-08",
+        news_context="1. [CNBC] 大盤收紅",
+        news_client=lambda prompt: calls.append(prompt) or "{}",
+        synthesize_fn=lambda ssml: (b"x", 1),
+        voice="v",
+        store=store,
+        **_channel_meta_kwargs(),
+    )
+    assert ep is None
+    assert calls == []          # 沒呼叫 LLM
+    assert store.mp3 == {}       # 沒重新上傳
+
+
+def test_run_raises_on_empty_news_context():
+    store = FakeStore()
+    with pytest.raises(NewsError):
+        run(
+            date="2026-06-09",
+            news_context="   ",  # 空白:RSS 抓不到東西
+            news_client=lambda prompt: '{"market_closed": true}',
+            synthesize_fn=lambda ssml: (b"x", 1),
+            voice="zh-TW-HsiaoChenNeural",
+            store=store,
+            **_channel_meta_kwargs(),
+        )
+    assert store.mp3 == {}

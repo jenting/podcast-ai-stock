@@ -1,0 +1,8 @@
+azure-functions>=1.18
+openai>=1.40
+azure-cognitiveservices-speech>=1.38
+azure-storage-blob>=12.20
+feedgen>=1.0
+feedparser>=6.0
+python-dateutil>=2.9
+tzdata>=2024.1
