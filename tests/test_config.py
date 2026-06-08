@@ -8,7 +8,6 @@ def _env() -> dict:
         "AZURE_OPENAI_ENDPOINT": "https://oai.example/",
         "AZURE_OPENAI_API_KEY": "k1",
         "AZURE_OPENAI_DEPLOYMENT": "gpt-4o",
-        "BING_CONNECTION_ID": "bing-conn",
         "SPEECH_KEY": "sk",
         "SPEECH_REGION": "eastus",
         "SPEECH_VOICE": "zh-TW-HsiaoChenNeural",
@@ -40,3 +39,17 @@ def test_defaults_applied():
     del env["SPEECH_VOICE"]
     s = Settings.from_env(env)
     assert s.speech_voice == "zh-TW-HsiaoChenNeural"
+
+
+def test_rss_feeds_default_is_nonempty_tuple():
+    s = Settings.from_env(_env())
+    assert isinstance(s.rss_feeds, tuple)
+    assert len(s.rss_feeds) >= 1
+    assert all(u.startswith("http") for u in s.rss_feeds)
+
+
+def test_rss_feeds_parsed_from_env():
+    env = _env()
+    env["RSS_FEEDS"] = "https://a/rss, https://b/rss\nhttps://c/rss"
+    s = Settings.from_env(env)
+    assert s.rss_feeds == ("https://a/rss", "https://b/rss", "https://c/rss")

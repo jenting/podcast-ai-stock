@@ -43,6 +43,7 @@ def test_run_publishes_episode_and_feed():
     store = FakeStore()
     ep = run(
         date="2026-06-08",
+        news_context="1. [CNBC] 大盤收紅",
         news_client=lambda prompt: json.dumps(_news().to_dict(), ensure_ascii=False),
         synthesize_fn=lambda ssml: (b"\xff\xfbMP3", 240),
         voice="zh-TW-HsiaoChenNeural",
@@ -63,6 +64,7 @@ def test_run_skips_when_market_closed():
     store = FakeStore()
     ep = run(
         date="2026-06-06",  # 週六
+        news_context="(無交易資料)",
         news_client=lambda prompt: '{"market_closed": true}',
         synthesize_fn=lambda ssml: (b"x", 1),
         voice="zh-TW-HsiaoChenNeural",

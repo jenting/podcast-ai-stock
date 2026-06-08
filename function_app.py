@@ -7,6 +7,7 @@ from usstock.config import Settings
 from usstock.storage import BlobStore
 from usstock.news import make_azure_openai_client
 from usstock.tts import synthesize, make_azure_synth_factory, azure_reason_ok
+from usstock import feeds
 from usstock.pipeline import run
 
 app = func.FunctionApp()
@@ -23,10 +24,14 @@ def daily_podcast(timer: func.TimerRequest) -> None:
     )
     factory = make_azure_synth_factory(settings.speech_key, settings.speech_region, settings.speech_voice)
     reason_ok = azure_reason_ok()
+    news_context = feeds.render_items(
+        feeds.fetch_items(list(settings.rss_feeds), http_get=feeds.default_http_get)
+    )
 
     try:
         ep = run(
             date=date,
+            news_context=news_context,
             news_client=make_azure_openai_client(settings),
             synthesize_fn=lambda ssml: synthesize(ssml, reason_ok=reason_ok, synth_factory=factory),
             voice=settings.speech_voice,

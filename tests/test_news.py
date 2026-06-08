@@ -15,11 +15,12 @@ def _valid_json() -> str:
     }, ensure_ascii=False)
 
 
-def test_build_prompt_mentions_date_and_constraints():
-    p = build_prompt("2026-06-08")
+def test_build_prompt_mentions_date_constraints_and_context():
+    p = build_prompt("2026-06-08", "1. [CNBC] Stocks rally — S&P 500 up 1.2%")
     assert "2026-06-08" in p
     assert "繁體中文" in p
     assert "JSON" in p
+    assert "Stocks rally" in p  # 新聞素材被嵌入 prompt
 
 
 def test_parse_response_returns_newsscript():
@@ -46,7 +47,7 @@ def test_parse_response_market_closed_raises():
 
 
 def test_build_prompt_mentions_market_closed():
-    assert "market_closed" in build_prompt("2026-06-08")
+    assert "market_closed" in build_prompt("2026-06-08", "素材")
 
 
 def test_fetch_news_uses_injected_client():
@@ -56,6 +57,7 @@ def test_fetch_news_uses_injected_client():
         captured["prompt"] = prompt
         return _valid_json()
 
-    s = fetch_news("2026-06-08", client=fake_client)
+    s = fetch_news("2026-06-08", news_context="1. [CNBC] Fed in focus", client=fake_client)
     assert "2026-06-08" in captured["prompt"]
+    assert "Fed in focus" in captured["prompt"]
     assert s.summary == "三大指數收紅。"

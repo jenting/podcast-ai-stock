@@ -1,7 +1,9 @@
 # 每日美股晨間 Podcast — 設計文件
 
 - 日期:2026-06-08
-- 狀態:設計已核准,待寫實作計畫
+- 狀態:已實作並驗證
+
+> **2026-06-09 變更**:原訂用 Azure OpenAI + Grounding with Bing Search 取得新聞,但實際 Azure 訂閱為 Sponsored 型,Bing Grounding G1 SKU 不符資格(`SkuNotEligible`)。改為**抓財經 RSS(CNBC / Yahoo Finance)→ 由 Azure OpenAI(gpt-5.4)摘要**。其餘設計(Speech、Blob、Functions、feed)不變。已用真實 Azure 服務端到端驗證通過。
 
 ## 目標
 

@@ -15,6 +15,7 @@ _TPE = timezone(timedelta(hours=8))
 def run(
     *,
     date: str,
+    news_context: str,
     news_client: Callable[[str], str],
     synthesize_fn: Callable[[str], tuple[bytes, int]],
     voice: str,
@@ -27,7 +28,7 @@ def run(
 ) -> Episode | None:
     """跑完整 pipeline 並發布當集。美股休市日回傳 None,不上傳、不更新 feed。"""
     try:
-        news = fetch_news(date, client=news_client)
+        news = fetch_news(date, news_context=news_context, client=news_client)
     except MarketClosed:
         return None
 
