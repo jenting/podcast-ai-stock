@@ -27,7 +27,7 @@ def _split_sentences(text: str) -> list[str]:
     buf = ""
     for ch in text:
         buf += ch
-        if ch in "。!?！?；;":
+        if ch in "。!?！？；;":
             out.append(buf)
             buf = ""
     if buf.strip():

@@ -37,7 +37,10 @@ def daily_podcast(timer: func.TimerRequest) -> None:
             email=settings.podcast_email,
             image_url=f"{settings.public_base_url}/cover.png",
         )
-        logging.info("已發布 episode:%s (%s 秒)", ep.date, ep.duration_seconds)
+        if ep is None:
+            logging.info("美股休市,%s 未產集", date)
+        else:
+            logging.info("已發布 episode:%s (%s 秒)", ep.date, ep.duration_seconds)
     except Exception:
         logging.exception("每日 podcast pipeline 失敗,未發布")
         raise

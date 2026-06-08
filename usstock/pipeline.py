@@ -5,7 +5,7 @@ from typing import Callable
 from email.utils import format_datetime
 
 from usstock.models import Episode
-from usstock.news import fetch_news
+from usstock.news import fetch_news, MarketClosed
 from usstock.script import build_ssml
 from usstock.feed import build_feed, ChannelMeta
 
@@ -24,9 +24,13 @@ def run(
     author: str,
     email: str,
     image_url: str,
-    synth_factory=None,  # 保留給正式 wrapper;此處不用
-) -> Episode:
-    news = fetch_news(date, client=news_client)
+) -> Episode | None:
+    """跑完整 pipeline 並發布當集。美股休市日回傳 None,不上傳、不更新 feed。"""
+    try:
+        news = fetch_news(date, client=news_client)
+    except MarketClosed:
+        return None
+
     ssml = build_ssml(news, voice=voice)
     mp3, duration = synthesize_fn(ssml)
     audio_url = store.upload_mp3(date, mp3)
@@ -38,7 +42,7 @@ def run(
         audio_url=audio_url,
         audio_bytes=len(mp3),
         duration_seconds=duration,
-        pub_date=format_datetime(datetime.now(tz=_TPE)),
+        pub_date=format_datetime(_publish_moment(news.date)),
     )
     episodes = store.upsert_episode(episode)
 
@@ -53,3 +57,9 @@ def run(
     )
     store.upload_feed(build_feed(episodes, meta))
     return episode
+
+
+def _publish_moment(date: str) -> datetime:
+    """該集發布時刻:目標日台灣時間 06:00。"""
+    day = datetime.strptime(date, "%Y-%m-%d")
+    return day.replace(hour=6, minute=0, second=0, tzinfo=_TPE)

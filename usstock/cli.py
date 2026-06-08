@@ -43,7 +43,10 @@ def main(argv: list[str] | None = None) -> None:
         email=settings.podcast_email,
         image_url=f"{settings.public_base_url}/cover.png",
     )
-    logging.info("完成:%s", ep.title)
+    if ep is None:
+        logging.info("美股休市,%s 未產集", args.date)
+    else:
+        logging.info("完成:%s", ep.title)
 
 
 class _LocalStore:

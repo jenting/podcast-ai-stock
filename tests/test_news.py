@@ -1,7 +1,7 @@
 import json
 import pytest
 from usstock.models import NewsScript
-from usstock.news import build_prompt, parse_response, fetch_news, NewsError
+from usstock.news import build_prompt, parse_response, fetch_news, NewsError, MarketClosed
 
 
 def _valid_json() -> str:
@@ -38,6 +38,15 @@ def test_parse_response_strips_code_fence():
 def test_parse_response_invalid_raises():
     with pytest.raises(NewsError):
         parse_response("not json")
+
+
+def test_parse_response_market_closed_raises():
+    with pytest.raises(MarketClosed):
+        parse_response('{"market_closed": true}')
+
+
+def test_build_prompt_mentions_market_closed():
+    assert "market_closed" in build_prompt("2026-06-08")
 
 
 def test_fetch_news_uses_injected_client():

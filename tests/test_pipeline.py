@@ -55,3 +55,21 @@ def test_run_publishes_episode_and_feed():
     assert store.mp3["2026-06-08"] == b"\xff\xfbMP3"
     assert "2026-06-08" in store.feed_xml
     assert len(store.episodes) == 1
+    # pub_date 由目標日推算為台灣時間 06:00,與執行當下無關
+    assert ep.pub_date == "Mon, 08 Jun 2026 06:00:00 +0800"
+
+
+def test_run_skips_when_market_closed():
+    store = FakeStore()
+    ep = run(
+        date="2026-06-06",  # 週六
+        news_client=lambda prompt: '{"market_closed": true}',
+        synthesize_fn=lambda ssml: (b"x", 1),
+        voice="zh-TW-HsiaoChenNeural",
+        store=store,
+        **_channel_meta_kwargs(),
+    )
+    assert ep is None
+    assert store.mp3 == {}
+    assert store.feed_xml is None
+    assert store.episodes == []
