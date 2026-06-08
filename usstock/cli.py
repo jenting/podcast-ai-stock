@@ -2,21 +2,21 @@ from __future__ import annotations
 
 import argparse
 import logging
-from datetime import datetime, timezone, timedelta
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from usstock.config import Settings
 from usstock.storage import BlobStore
 from usstock.news import make_azure_openai_client
 from usstock.tts import synthesize, make_azure_synth_factory, azure_reason_ok
-from usstock import feeds
+from usstock import feeds, trading
 from usstock.pipeline import run
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="手動執行美股晨間 podcast pipeline")
-    tpe = timezone(timedelta(hours=8))
-    default_date = datetime.now(tz=tpe).strftime("%Y-%m-%d")
-    parser.add_argument("--date", default=default_date, help="目標日期 YYYY-MM-DD")
+    default_date = trading.latest_session(datetime.now(ZoneInfo("America/New_York"))).isoformat()
+    parser.add_argument("--date", default=default_date, help="目標日期(最近美股交易日)YYYY-MM-DD")
     parser.add_argument("--dry-run", action="store_true", help="不上傳,僅本地輸出 mp3/feed")
     args = parser.parse_args(argv)
 
@@ -32,9 +32,9 @@ def main(argv: list[str] | None = None) -> None:
             settings.blob_connection_string, settings.blob_container, settings.public_base_url
         )
 
-    news_context = feeds.render_items(
-        feeds.fetch_items(list(settings.rss_feeds), http_get=feeds.default_http_get)
-    )
+    items = feeds.fetch_items(list(settings.rss_feeds), http_get=feeds.default_http_get)
+    logging.info("RSS 抓到 %s 則", len(items))
+    news_context = feeds.render_items(items)
 
     ep = run(
         date=args.date,
@@ -63,6 +63,9 @@ class _LocalStore:
         self._base = public_base_url.rstrip("/")
         os.makedirs("out/episodes", exist_ok=True)
         self._episodes: list = []
+
+    def load_episodes(self):
+        return list(self._episodes)
 
     def upload_mp3(self, date, data):
         path = f"out/episodes/{date}.mp3"

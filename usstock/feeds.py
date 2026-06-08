@@ -57,11 +57,21 @@ def render_items(items: list[RssItem]) -> str:
     return "\n".join(lines)
 
 
+_BROWSER_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+    ),
+    "Accept": "application/rss+xml, application/xml, text/xml, */*",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+
 def default_http_get(url: str, *, timeout: int = 20) -> bytes:
-    """正式環境用:以瀏覽器 UA 抓取 RSS 原始位元組。"""
+    """正式環境用:以瀏覽器 headers 抓取 RSS 原始位元組。"""
     from urllib.request import Request, urlopen
 
-    req = Request(url, headers={"User-Agent": "Mozilla/5.0 (usstock-podcast)"})
+    req = Request(url, headers=_BROWSER_HEADERS)
     with urlopen(req, timeout=timeout) as resp:
         return resp.read()
 

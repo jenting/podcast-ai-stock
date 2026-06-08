@@ -19,5 +19,13 @@ Apple Podcasts 要求頻道封面為 1400×1400 至 3000×3000 的 JPEG/PNG。�
 - 在 Function App 設定上述環境變數。
 - 將 `assets/cover.png` 上傳到 Blob 容器根目錄(供 feed 引用)。
 
+## 排程與休市判斷
+- Timer cron `0 0 22 * * *`(UTC)= 每日台灣 06:00 觸發。
+- 休市判斷在程式端(`trading.py`,NYSE 週末 + 假日日曆),不依賴 LLM;集數日期取「最近一個已收盤的美股交易日」。同一交易日已發布則跳過,週末/重跑不會重複產製。
+
+## 線上資源(已部署)
+- Function App:`usstock-podcast-37b42e`(rg `jenting-resource-group`,japaneast)
+- Feed URL:`https://usstockpode2d864.blob.core.windows.net/podcast/feed.xml`
+
 ## Apple Podcasts
-首次將 `PUBLIC_BASE_URL/feed.xml` 提交至 Apple Podcasts Connect 審核。
+將上述 Feed URL 提交至 Apple Podcasts Connect 審核。

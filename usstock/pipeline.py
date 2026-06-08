@@ -5,7 +5,7 @@ from typing import Callable
 from email.utils import format_datetime
 
 from usstock.models import Episode
-from usstock.news import fetch_news, MarketClosed
+from usstock.news import fetch_news, MarketClosed, NewsError
 from usstock.script import build_ssml
 from usstock.feed import build_feed, ChannelMeta
 
@@ -26,7 +26,15 @@ def run(
     email: str,
     image_url: str,
 ) -> Episode | None:
-    """跑完整 pipeline 並發布當集。美股休市日回傳 None,不上傳、不更新 feed。"""
+    """跑完整 pipeline 並發布 date(最近一個美股交易日)那集。
+
+    該交易日已發布過則回傳 None(週末/重跑不會重複產製)。date 由呼叫端
+    以 trading.latest_session 決定,休市日的判斷在程式端完成,不問 LLM。
+    """
+    if any(e.date == date for e in store.load_episodes()):
+        return None
+    if not news_context.strip():
+        raise NewsError("RSS 無任何新聞素材(可能來源被擋或網路問題),中止以免誤判為休市")
     try:
         news = fetch_news(date, news_context=news_context, client=news_client)
     except MarketClosed:
@@ -37,13 +45,13 @@ def run(
     audio_url = store.upload_mp3(date, mp3)
 
     episode = Episode(
-        date=news.date,
+        date=date,
         title=news.title,
         description=news.summary,
         audio_url=audio_url,
         audio_bytes=len(mp3),
         duration_seconds=duration,
-        pub_date=format_datetime(_publish_moment(news.date)),
+        pub_date=format_datetime(_publish_moment(date)),
     )
     episodes = store.upsert_episode(episode)
 
