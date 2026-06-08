@@ -1,0 +1,22 @@
+[project]
+name = "usstock"
+version = "0.1.0"
+description = "每日美股晨間 Podcast pipeline"
+requires-python = ">=3.11"
+dependencies = [
+    "azure-functions>=1.18",
+    "openai>=1.40",
+    "azure-cognitiveservices-speech>=1.38",
+    "azure-storage-blob>=12.20",
+    "feedgen>=1.0",
+    "python-dateutil>=2.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-mock>=3.14"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+include = ["usstock*"]
