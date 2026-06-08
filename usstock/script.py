@@ -5,6 +5,7 @@ from usstock.models import NewsScript
 
 _SSML_NS = "http://www.w3.org/2001/10/synthesis"
 _BREAK = '<break time="400ms"/>'
+_RATE = "+6%"  # 略快的語速,讓 3-5 分鐘內容更緊湊
 
 
 def build_ssml(script: NewsScript, voice: str, lang: str = "zh-TW") -> str:
@@ -17,7 +18,7 @@ def build_ssml(script: NewsScript, voice: str, lang: str = "zh-TW") -> str:
     body = "".join(body_parts)
     return (
         f'<speak version="1.0" xmlns="{_SSML_NS}" xml:lang="{lang}">'
-        f'<voice name="{escape(voice)}">{body}</voice>'
+        f'<voice name="{escape(voice)}"><prosody rate="{_RATE}">{body}</prosody></voice>'
         f"</speak>"
     )
 
