@@ -1,0 +1,20 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "AzureWebJobsStorage": "",
+    "AZURE_OPENAI_ENDPOINT": "https://<your>.openai.azure.com/",
+    "AZURE_OPENAI_API_KEY": "",
+    "AZURE_OPENAI_DEPLOYMENT": "gpt-4o",
+    "BING_CONNECTION_ID": "",
+    "SPEECH_KEY": "",
+    "SPEECH_REGION": "eastus",
+    "SPEECH_VOICE": "zh-TW-HsiaoChenNeural",
+    "BLOB_CONNECTION_STRING": "",
+    "BLOB_CONTAINER": "podcast",
+    "PUBLIC_BASE_URL": "https://<account>.blob.core.windows.net/podcast",
+    "PODCAST_TITLE": "美股晨間重點",
+    "PODCAST_AUTHOR": "Jenting",
+    "PODCAST_EMAIL": "hsiaoairplane@gmail.com"
+  }
+}

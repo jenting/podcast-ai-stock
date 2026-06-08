@@ -1,4 +1,6 @@
 .venv/
+*.egg-info/
+out/
 __pycache__/
 *.pyc
 local.settings.json
