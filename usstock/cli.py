@@ -8,6 +8,7 @@ from usstock.config import Settings
 from usstock.storage import BlobStore
 from usstock.news import make_azure_openai_client
 from usstock.tts import synthesize, make_azure_synth_factory, azure_reason_ok
+from usstock import feeds
 from usstock.pipeline import run
 
 
@@ -31,8 +32,13 @@ def main(argv: list[str] | None = None) -> None:
             settings.blob_connection_string, settings.blob_container, settings.public_base_url
         )
 
+    news_context = feeds.render_items(
+        feeds.fetch_items(list(settings.rss_feeds), http_get=feeds.default_http_get)
+    )
+
     ep = run(
         date=args.date,
+        news_context=news_context,
         news_client=make_azure_openai_client(settings),
         synthesize_fn=lambda ssml: synthesize(ssml, reason_ok=reason_ok, synth_factory=factory),
         voice=settings.speech_voice,

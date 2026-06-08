@@ -2,6 +2,8 @@
 
 每日台灣時間 06:00 自動產出 3-5 分鐘繁中美股重點 podcast,發布為 Apple Podcasts 相容 RSS。
 
+新聞來源為財經媒體 RSS(預設 CNBC Markets / CNBC Top News / Yahoo Finance,可用 `RSS_FEEDS` 環境變數覆寫,以逗號或換行分隔),再由 Azure OpenAI(gpt 模型)摘要成繁中播報稿,Azure Speech 轉語音,存到 Azure Blob 並更新 feed。
+
 ## 本地執行
 1. `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"`
 2. 複製 `local.settings.json.example` 為 `local.settings.json` 並填入金鑰。

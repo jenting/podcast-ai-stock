@@ -15,18 +15,23 @@ class MarketClosed(Exception):
     """美股休市日:無交易資料,當日不產集。"""
 
 
-def build_prompt(date: str) -> str:
+def build_prompt(date: str, news_context: str) -> str:
     return (
-        f"你是美股財經編輯。請用網路搜尋查出 {date}(前一個美股交易日)"
-        "收盤後的美股重點,並輸出一段 3-5 分鐘的繁體中文晨間 podcast 播報稿。\n"
+        f"你是美股財經編輯。以下是 {date} 前後從財經媒體 RSS 蒐集到的新聞標題與摘要,"
+        "請根據這些素材(必要時可合理推斷)整理出一段 3-5 分鐘的繁體中文晨間 podcast 播報稿。\n\n"
+        "=== 新聞素材開始 ===\n"
+        f"{news_context}\n"
+        "=== 新聞素材結束 ===\n\n"
         "要求:\n"
-        "1. 涵蓋道瓊、標普 500、那斯達克三大指數收盤與漲跌幅。\n"
-        "2. 挑選 3-5 則當日最重要新聞,每則附來源 URL。\n"
+        "1. 涵蓋道瓊、標普 500、那斯達克三大指數的當日走勢(若素材提到)。\n"
+        "2. 挑選 3-5 則最重要的新聞,每則盡量附上素材中的來源 URL。\n"
         "3. 公司名與專有術語可保留英文。\n"
-        "4. 若該日美股休市(週末或美國假日)、無交易資料,僅輸出 "
+        "4. 只能根據上述素材,不要捏造素材中沒有的數字或事件。\n"
+        "5. script_text 請控制在約 700-1000 字(對應 3-5 分鐘),精簡不冗長。\n"
+        "6. 若素材顯示該日美股休市(週末或美國假日)、無交易資料,僅輸出 "
         '{"market_closed": true},不要產生任何播報內容。\n'
-        "5. 有交易資料時僅輸出 JSON(不要額外文字、不要 markdown 圍欄),格式如下:\n"
-        '{\n'
+        "7. 有交易資料時僅輸出 JSON(不要額外文字、不要 markdown 圍欄),格式如下:\n"
+        "{\n"
         '  "date": "YYYY-MM-DD",\n'
         '  "title": "美股晨間重點 | YYYY-MM-DD",\n'
         '  "summary": "一句話摘要",\n'
@@ -51,8 +56,8 @@ def parse_response(text: str) -> NewsScript:
         raise NewsError(f"模型回傳 JSON 欄位不符:{exc}") from exc
 
 
-def fetch_news(date: str, *, client: ClientFn) -> NewsScript:
-    prompt = build_prompt(date)
+def fetch_news(date: str, *, news_context: str, client: ClientFn) -> NewsScript:
+    prompt = build_prompt(date, news_context)
     return parse_response(client(prompt))
 
 
@@ -66,35 +71,27 @@ def _strip_code_fence(text: str) -> str:
 
 
 def make_azure_openai_client(settings) -> ClientFn:
-    """正式環境:回傳呼叫 Azure OpenAI + Bing grounding 的 client 函式。
+    """正式環境:回傳呼叫 Azure OpenAI(gpt 模型)摘要的 client 函式。
 
-    匯入延遲到呼叫時。Bing grounding 的實際工具設定需對照當前 Azure
-    文件驗證(見 spec 待釐清細節)。
+    匯入延遲到呼叫時,讓單元測試免裝 SDK 也能跑。新聞素材已在 prompt 內,
+    故此處為單純 chat completion,不需 web search / grounding。
     """
     from openai import AzureOpenAI
 
     oai = AzureOpenAI(
         azure_endpoint=settings.openai_endpoint,
         api_key=settings.openai_api_key,
-        api_version="2024-10-01-preview",
+        api_version="2025-01-01-preview",
     )
 
     def call(prompt: str) -> str:
         resp = oai.chat.completions.create(
             model=settings.openai_deployment,
             messages=[{"role": "user", "content": prompt}],
-            extra_body={
-                "data_sources": [
-                    {
-                        "type": "bing_grounding",
-                        "parameters": {"connection_id": settings.bing_connection_id},
-                    }
-                ]
-            },
         )
         content = resp.choices[0].message.content
         if not content:
-            raise NewsError("模型未回傳內容(可能僅工具呼叫或被拒答)")
+            raise NewsError("模型未回傳內容(可能被拒答)")
         return content
 
     return call
