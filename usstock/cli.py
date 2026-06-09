@@ -83,6 +83,11 @@ class _LocalStore:
             f.write(xml)
         return "out/feed.xml"
 
+    def upload_index(self, html):
+        with open("out/index.html", "w", encoding="utf-8") as f:
+            f.write(html)
+        return "out/index.html"
+
 
 if __name__ == "__main__":
     main()
