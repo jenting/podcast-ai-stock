@@ -8,6 +8,7 @@ from usstock.models import Episode
 from usstock.news import fetch_news, MarketClosed, NewsError
 from usstock.script import build_ssml
 from usstock.feed import build_feed, ChannelMeta
+from usstock.webpage import build_index_html
 
 _TPE = timezone(timedelta(hours=8))
 
@@ -65,6 +66,7 @@ def run(
         image_url=image_url,
     )
     store.upload_feed(build_feed(episodes, meta))
+    store.upload_index(build_index_html(episodes, podcast_title))
     return episode
 
 

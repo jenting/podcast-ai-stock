@@ -7,6 +7,7 @@ from usstock.models import Episode
 
 _EPISODES_BLOB = "episodes.json"
 _FEED_BLOB = "feed.xml"
+_INDEX_BLOB = "index.html"
 
 
 class BlobStore:
@@ -27,6 +28,10 @@ class BlobStore:
     def upload_feed(self, xml: str) -> str:
         self._upload(_FEED_BLOB, xml, "application/rss+xml")
         return f"{self._base}/{_FEED_BLOB}"
+
+    def upload_index(self, html: str) -> str:
+        self._upload(_INDEX_BLOB, html, "text/html; charset=utf-8")
+        return f"{self._base}/{_INDEX_BLOB}"
 
     def load_episodes(self) -> list[Episode]:
         raw = self._download(_EPISODES_BLOB)

@@ -66,3 +66,11 @@ def test_upload_feed_sets_xml_content_type():
     store = BlobStore(c, public_base_url="https://x")
     store.upload_feed("<rss/>")
     assert c.content_types["feed.xml"] == "application/rss+xml"
+
+
+def test_upload_index_sets_html_content_type():
+    c = FakeContainerClient()
+    store = BlobStore(c, public_base_url="https://x")
+    url = store.upload_index("<html></html>")
+    assert url == "https://x/index.html"
+    assert c.content_types["index.html"] == "text/html; charset=utf-8"

@@ -9,10 +9,15 @@ class FakeStore:
     def __init__(self):
         self.mp3 = {}
         self.feed_xml = None
+        self.index_html = None
         self.episodes = []
 
     def load_episodes(self):
         return list(self.episodes)
+
+    def upload_index(self, html):
+        self.index_html = html
+        return "https://x/index.html"
 
     def upload_mp3(self, date, data):
         self.mp3[date] = data
@@ -60,6 +65,7 @@ def test_run_publishes_episode_and_feed():
     assert ep.duration_seconds == 240
     assert store.mp3["2026-06-08"] == b"\xff\xfbMP3"
     assert "2026-06-08" in store.feed_xml
+    assert store.index_html is not None and "2026-06-08" in store.index_html
     assert len(store.episodes) == 1
     # pub_date 由目標日推算為台灣時間 06:00,與執行當下無關
     assert ep.pub_date == "Mon, 08 Jun 2026 06:00:00 +0800"
