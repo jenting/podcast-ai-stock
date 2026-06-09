@@ -27,6 +27,14 @@ from usstock.pipeline import run
 
 CDX = "http://web.archive.org/cdx/search/cdx"
 
+# 回填用的來源(取 Wayback 封存版的聯集以最大化覆蓋)。
+# MarketWatch Top Stories 在 Wayback 覆蓋幾乎每個交易日(封存為 gzip,已自動解壓)。
+BACKFILL_SOURCES = [
+    "http://feeds.marketwatch.com/marketwatch/topstories/",
+    "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114",
+    "https://finance.yahoo.com/news/rssindex",
+]
+
 
 def _load_local_settings() -> None:
     path = "local.settings.json"
@@ -46,8 +54,18 @@ def _cdx_days(feed_url: str, dfrom: str, dto: str) -> dict[str, str]:
         "collapse": "timestamp:8",
     }
     url = CDX + "?" + urllib.parse.urlencode(q)
-    with urllib.request.urlopen(url, timeout=60) as resp:
-        rows = json.loads(resp.read())
+    last = None
+    for _ in range(4):
+        try:
+            with urllib.request.urlopen(url, timeout=90) as resp:
+                rows = json.loads(resp.read())
+            break
+        except Exception as e:  # CDX 常逾時,重試
+            last = e
+            import time
+            time.sleep(4)
+    else:
+        raise last
     rows = rows[1:] if rows and rows[0] == ["timestamp"] else rows
     out: dict[str, str] = {}
     for r in rows:
@@ -69,12 +87,14 @@ def main(argv: list[str] | None = None) -> None:
     args = p.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    for noisy in ("azure", "azure.core.pipeline.policies.http_logging_policy", "httpx", "openai", "urllib3"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     _load_local_settings()
     settings = Settings.from_env()
 
     # 每個 feed 的「日->時間戳」對照
     feed_days: dict[str, dict[str, str]] = {}
-    for f in settings.rss_feeds:
+    for f in BACKFILL_SOURCES:
         try:
             feed_days[f] = _cdx_days(f, args.dfrom, args.dto)
             logging.info("CDX %s -> %d 天", f[:60], len(feed_days[f]))
@@ -104,7 +124,7 @@ def main(argv: list[str] | None = None) -> None:
     published = skipped = failed = 0
     for d in targets:
         ds8 = d.strftime("%Y%m%d")
-        archived = [_wayback_raw(feed_days[f][ds8], f) for f in settings.rss_feeds if ds8 in feed_days[f]]
+        archived = [_wayback_raw(feed_days[f][ds8], f) for f in BACKFILL_SOURCES if ds8 in feed_days[f]]
         items = feeds.fetch_items(archived, http_get=feeds.default_http_get)
         if args.dry_run:
             logging.info("%s | 來源 %d | 則數 %d", d, len(archived), len(items))

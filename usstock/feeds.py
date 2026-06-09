@@ -68,12 +68,16 @@ _BROWSER_HEADERS = {
 
 
 def default_http_get(url: str, *, timeout: int = 20) -> bytes:
-    """正式環境用:以瀏覽器 headers 抓取 RSS 原始位元組。"""
+    """正式環境用:以瀏覽器 headers 抓取 RSS 原始位元組;gzip 內容自動解壓。"""
+    import gzip
     from urllib.request import Request, urlopen
 
     req = Request(url, headers=_BROWSER_HEADERS)
     with urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+        data = resp.read()
+    if data[:2] == b"\x1f\x8b":  # gzip magic(常見於封存的 RSS)
+        data = gzip.decompress(data)
+    return data
 
 
 def _clean(text: str) -> str:
