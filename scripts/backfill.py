@@ -113,16 +113,22 @@ def main(argv: list[str] | None = None) -> None:
         targets = targets[: args.limit]
     logging.info("可回填交易日:%d 天", len(targets))
 
+    done: set[str] = set()
     if not args.dry_run:
         store = BlobStore.from_connection_string(
             settings.blob_connection_string, settings.blob_container, settings.public_base_url
         )
+        done = {e.date for e in store.load_episodes()}  # 預先讀,跳過時免抓 Wayback
+        logging.info("已發布 %d 集,將跳過", len(done))
         news_client = make_azure_openai_client(settings)
         factory = make_azure_synth_factory(settings.speech_key, settings.speech_region, settings.speech_voice)
         reason_ok = azure_reason_ok()
 
     published = skipped = failed = 0
     for d in targets:
+        if d.isoformat() in done:
+            skipped += 1
+            continue
         ds8 = d.strftime("%Y%m%d")
         archived = [_wayback_raw(feed_days[f][ds8], f) for f in BACKFILL_SOURCES if ds8 in feed_days[f]]
         items = feeds.fetch_items(archived, http_get=feeds.default_http_get)
