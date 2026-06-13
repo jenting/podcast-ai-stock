@@ -24,8 +24,8 @@ Apple Podcasts 要求頻道封面為 1400×1400 至 3000×3000 的 JPEG/PNG。�
 - 休市判斷在程式端(`trading.py`,NYSE 週末 + 假日日曆),不依賴 LLM;集數日期取「最近一個已收盤的美股交易日」。同一交易日已發布則跳過,週末/重跑不會重複產製。
 
 ## 線上資源(已部署)
-- Function App:`usstock-podcast-37b42e`(rg `jenting-resource-group`,japaneast)
-- Feed URL:`https://usstockpode2d864.blob.core.windows.net/podcast/feed.xml`
+- Function App:`podcast-ai-stock-4e5136`(rg `jenting-resource-group`,japaneast)
+- Feed URL:`https://podcastaistock4e5136.blob.core.windows.net/podcast/feed.xml`
 
 ## Apple Podcasts
 將上述 Feed URL 提交至 Apple Podcasts Connect 審核。
