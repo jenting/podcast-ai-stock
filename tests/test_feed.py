@@ -1,6 +1,6 @@
 import xml.etree.ElementTree as ET
-from usstock.models import Episode
-from usstock.feed import build_feed, ChannelMeta
+from podcast_ai_stock.models import Episode
+from podcast_ai_stock.feed import build_feed, ChannelMeta
 
 
 def _meta() -> ChannelMeta:

@@ -1,8 +1,8 @@
 import json
 import pytest
-from usstock.models import NewsScript, IndexQuote, NewsStory, Episode
-from usstock.news import NewsError
-from usstock.pipeline import run
+from podcast_ai_stock.models import NewsScript, IndexQuote, NewsStory, Episode
+from podcast_ai_stock.news import NewsError
+from podcast_ai_stock.pipeline import run
 
 
 class FakeStore:

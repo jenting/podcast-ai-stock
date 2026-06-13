@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from xml.sax.saxutils import escape
-from usstock.models import NewsScript
+from podcast_ai_stock.models import NewsScript
 
 _SSML_NS = "http://www.w3.org/2001/10/synthesis"
 _BREAK = '<break time="400ms"/>'

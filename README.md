@@ -7,7 +7,7 @@
 ## 本地執行
 1. `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"`
 2. 複製 `local.settings.json.example` 為 `local.settings.json` 並填入金鑰。
-3. dry-run:`.venv/bin/python -m usstock.cli --dry-run`,把 MP3 與 feed 寫到本地 `out/`,**不上傳 Blob**。
+3. dry-run:`.venv/bin/python -m podcast_ai_stock.cli --dry-run`,把 MP3 與 feed 寫到本地 `out/`,**不上傳 Blob**。
    - 注意:dry-run 仍會呼叫真實 Azure OpenAI + Speech(需安裝完整套件與有效金鑰),只跳過上傳這一步。
 4. 測試(不需任何 Azure 套件/金鑰):`.venv/bin/pytest`
 

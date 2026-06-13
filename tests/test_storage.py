@@ -1,7 +1,7 @@
 import json
 import pytest
-from usstock.models import Episode
-from usstock.storage import BlobStore
+from podcast_ai_stock.models import Episode
+from podcast_ai_stock.storage import BlobStore
 
 
 class FakeBlobClient:

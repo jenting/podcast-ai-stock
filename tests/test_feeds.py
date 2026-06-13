@@ -1,4 +1,4 @@
-from usstock.feeds import fetch_items, render_items, RssItem
+from podcast_ai_stock.feeds import fetch_items, render_items, RssItem
 
 _RSS_A = b"""<?xml version="1.0"?>
 <rss version="2.0"><channel><title>CNBC Markets</title>

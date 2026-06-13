@@ -1,6 +1,6 @@
 # tests/test_smoke.py
-import usstock
+import podcast_ai_stock
 
 
 def test_package_importable():
-    assert usstock is not None
+    assert podcast_ai_stock is not None

@@ -1,4 +1,4 @@
-# usstock/config.py
+# podcast_ai_stock/config.py
 from __future__ import annotations
 
 import os

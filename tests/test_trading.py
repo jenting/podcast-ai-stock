@@ -1,6 +1,6 @@
 from datetime import date, datetime, timezone, timedelta
 
-from usstock.trading import is_trading_day, us_market_holidays, latest_session
+from podcast_ai_stock.trading import is_trading_day, us_market_holidays, latest_session
 
 _ET = timezone(timedelta(hours=-4))  # EDT(夏令)
 

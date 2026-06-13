@@ -18,12 +18,12 @@ import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta
 
-from usstock import feeds, trading
-from usstock.config import Settings
-from usstock.storage import BlobStore
-from usstock.news import make_azure_openai_client
-from usstock.tts import synthesize, make_azure_synth_factory, azure_reason_ok
-from usstock.pipeline import run
+from podcast_ai_stock import feeds, trading
+from podcast_ai_stock.config import Settings
+from podcast_ai_stock.storage import BlobStore
+from podcast_ai_stock.news import make_azure_openai_client
+from podcast_ai_stock.tts import synthesize, make_azure_synth_factory, azure_reason_ok
+from podcast_ai_stock.pipeline import run
 
 CDX = "http://web.archive.org/cdx/search/cdx"
 

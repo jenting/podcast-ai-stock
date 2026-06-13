@@ -1,6 +1,6 @@
 import xml.etree.ElementTree as ET
-from usstock.models import NewsScript
-from usstock.script import build_ssml
+from podcast_ai_stock.models import NewsScript
+from podcast_ai_stock.script import build_ssml
 
 
 def _script(text: str) -> NewsScript:

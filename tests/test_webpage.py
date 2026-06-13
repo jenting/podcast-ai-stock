@@ -1,5 +1,5 @@
-from usstock.models import Episode
-from usstock.webpage import build_index_html
+from podcast_ai_stock.models import Episode
+from podcast_ai_stock.webpage import build_index_html
 
 
 def _ep(date: str) -> Episode:

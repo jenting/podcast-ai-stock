@@ -1,4 +1,4 @@
-from usstock.models import IndexQuote, NewsStory, NewsScript, Episode
+from podcast_ai_stock.models import IndexQuote, NewsStory, NewsScript, Episode
 
 
 def test_newsscript_roundtrip():

@@ -1,5 +1,5 @@
 [project]
-name = "usstock"
+name = "podcast-ai-stock"
 version = "0.1.0"
 description = "每日美股晨間 Podcast pipeline"
 requires-python = ">=3.11"
@@ -19,4 +19,4 @@ dev = ["pytest>=8.0", "pytest-mock>=3.14"]
 testpaths = ["tests"]
 
 [tool.setuptools.packages.find]
-include = ["usstock*"]
+include = ["podcast_ai_stock*"]

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from typing import Callable
-from usstock.models import NewsScript
+from podcast_ai_stock.models import NewsScript
 
 ClientFn = Callable[[str], str]  # prompt -> JSON 字串
 

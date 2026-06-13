@@ -1,5 +1,5 @@
 import pytest
-from usstock.tts import synthesize, TTSError
+from podcast_ai_stock.tts import synthesize, TTSError
 
 
 class FakeResult:

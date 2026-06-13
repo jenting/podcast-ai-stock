@@ -1,7 +1,7 @@
 import json
 import pytest
-from usstock.models import NewsScript
-from usstock.news import build_prompt, parse_response, fetch_news, NewsError, MarketClosed
+from podcast_ai_stock.models import NewsScript
+from podcast_ai_stock.news import build_prompt, parse_response, fetch_news, NewsError, MarketClosed
 
 
 def _valid_json() -> str:

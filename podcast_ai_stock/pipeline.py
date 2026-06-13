@@ -4,11 +4,11 @@ from datetime import datetime, timezone, timedelta
 from typing import Callable
 from email.utils import format_datetime
 
-from usstock.models import Episode
-from usstock.news import fetch_news, MarketClosed, NewsError
-from usstock.script import build_ssml
-from usstock.feed import build_feed, ChannelMeta
-from usstock.webpage import build_index_html
+from podcast_ai_stock.models import Episode
+from podcast_ai_stock.news import fetch_news, MarketClosed, NewsError
+from podcast_ai_stock.script import build_ssml
+from podcast_ai_stock.feed import build_feed, ChannelMeta
+from podcast_ai_stock.webpage import build_index_html
 
 _TPE = timezone(timedelta(hours=8))
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from azure.core.exceptions import ResourceNotFoundError
 from azure.storage.blob import ContentSettings, ContainerClient
-from usstock.models import Episode
+from podcast_ai_stock.models import Episode
 
 _EPISODES_BLOB = "episodes.json"
 _FEED_BLOB = "feed.xml"

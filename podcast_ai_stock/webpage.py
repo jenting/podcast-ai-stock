@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from html import escape
 
-from usstock.models import Episode
+from podcast_ai_stock.models import Episode
 
 _STYLE = (
     "body{font-family:-apple-system,system-ui,sans-serif;margin:0;background:#0b1f3a;color:#eef4f8}"

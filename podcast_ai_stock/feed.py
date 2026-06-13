@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from feedgen.feed import FeedGenerator
-from usstock.models import Episode
+from podcast_ai_stock.models import Episode
 
 
 @dataclass(frozen=True)

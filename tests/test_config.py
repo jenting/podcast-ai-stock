@@ -1,6 +1,6 @@
 # tests/test_config.py
 import pytest
-from usstock.config import Settings
+from podcast_ai_stock.config import Settings
 
 
 def _env() -> dict:
